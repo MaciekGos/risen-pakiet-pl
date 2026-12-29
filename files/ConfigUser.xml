@@ -30,10 +30,23 @@
 		</Cache>
 		<Window
 			Bottom="1440"
+			FoV="65.000000"
 			RefreshRate="180"
 			Right="3440"
 		>
 		</Window>
+		<Audio
+			UseHardwareSounds="true"
+			>
+			<Volume
+				Ambient="500"
+				Effect="600"
+				Master="765"
+				Music="500"
+				Speech="765"
+			>
+			</Volume>
+		</Audio>
 	</Engine>
 	<Game
 		ControllerMode="false"
@@ -44,5 +57,84 @@
 			DetectionDone="true"
 		>
 		</Autodetection>
+		<Controls>
+			<Keys
+				Key_0="QuickUse0_0"
+				Key_1="QuickUse1_0"
+				Key_2="QuickUse2_0"
+				Key_3="QuickUse3_0"
+				Key_4="QuickUse4_0"
+				Key_5="QuickUse5_0"
+				Key_6="QuickUse6_0"
+				Key_7="QuickUse7_0"
+				Key_8="QuickUse8_0"
+				Key_9="QuickUse9_0"
+				Key_A="MoveLeft_0"
+				Key_B="QuickBar_0"
+				Key_C="Equipment_0"
+				Key_CTRL_L="MoveDown_0"
+				Key_CTRL_R="MoveDown_1"
+				Key_CURSOR_DOWN="MoveBackward_1"
+				Key_CURSOR_LEFT="MoveLeft_1"
+				Key_CURSOR_RIGHT="MoveRight_1"
+				Key_CURSOR_UP="MoveForward_1"
+				Key_Controller_Pad_A="Selection_0"
+				Key_Controller_Pad_B="Cancel_0"
+				Key_Controller_Pad_BACK="ResetCamera_0"
+				Key_Controller_Pad_DPAD_DOWN="Map_0"
+				Key_Controller_Pad_DPAD_LEFT="Log_0"
+				Key_Controller_Pad_DPAD_RIGHT="Equipment_0"
+				Key_Controller_Pad_DPAD_UP="Inventory_0"
+				Key_Controller_Pad_LEFT_SHOULDER="MeleeWeapon_0"
+				Key_Controller_Pad_LEFT_THUMB="MovementMode_0"
+				Key_Controller_Pad_LEFT_TRIGGER="QuickSlot_0"
+				Key_Controller_Pad_LSTICK_DOWN="MoveBackward_0"
+				Key_Controller_Pad_LSTICK_LEFT="MoveLeft_0"
+				Key_Controller_Pad_LSTICK_RIGHT="MoveRight_0"
+				Key_Controller_Pad_LSTICK_UP="MoveForward_0"
+				Key_Controller_Pad_RIGHT_SHOULDER="RangedWeapon_0"
+				Key_Controller_Pad_RIGHT_THUMB="Jump_0"
+				Key_Controller_Pad_RIGHT_TRIGGER="FocusMode_0"
+				Key_Controller_Pad_START="Escape_0"
+				Key_Controller_Pad_X="Strafe_0"
+				Key_D="MoveRight_0"
+				Key_E="TurnRight_0"
+				Key_ESC="Escape_0"
+				Key_F="TurnDown_0"
+				Key_F8="QuickSave_0"
+				Key_I="Inventory_0"
+				Key_L="Log_0"
+				Key_M="Map_0"
+				Key_Mouse_ButtonLeft="PrimaryAction_0"
+				Key_Mouse_ButtonMiddle="WeaponMode_0"
+				Key_Mouse_ButtonRight="SecondaryAction_0"
+				Key_Mouse_WheelDown="ZoomOut_0"
+				Key_Mouse_WheelUp="ZoomIn_0"
+				Key_Q="TurnLeft_0"
+				Key_R="TurnUp_0"
+				Key_RETURN="MoveUp_1"
+				Key_S="MoveBackward_0"
+				Key_SHIFT_L="Walk_0"
+				Key_SHIFT_R="Walk_1"
+				Key_SPACE="MoveUp_0"
+				Key_TAB="Inventory_1"
+				Key_W="MoveForward_0"
+				Key_F9="QuickLoad_0"
+				>
+			</Keys>
+			<Axes
+				Mouse_X="TurnLeftRight"
+				X360_Pad_ThumbLX=""
+				X360_Pad_ThumbLY=""
+				X360_Pad_ThumbRX="TurnLeftRight"
+				X360_Pad_ThumbRY="TurnUpDown"
+				Mouse_Y="TurnUpDown"
+				>
+			</Axes>
+		</Controls>
+		<Tutorial
+			DefaultHintDone="0"
+			>
+		</Tutorial>
 	</Game>
 </options>

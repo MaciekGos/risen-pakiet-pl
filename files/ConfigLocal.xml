@@ -4,7 +4,7 @@
   <Engine>
       <GUI>
         <Aspect16x9
-          VirtalWidth="1835"
+          VirtalWidth="1820"
           VirtalHeight="768"
           EnableDrawScale="True"
         >
@@ -12,7 +12,7 @@
       </GUI>
       <Window
         FullScreen="true"
-		  >
+      >
       </Window>
   </Engine>
   <Game>

@@ -30,4 +30,7 @@ quality = "high"
 rt_range = 300.0
 
 [upscale]
+# quality   = render 1/1.5 i powiekszanie FSR (zalecane: duzo wiecej FPS)
+# native_aa = pelna rozdzielczosc + wygladzanie FSR (ostry obraz, wolniej)
 mode = "quality"
+object_motion = "all"
