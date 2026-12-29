@@ -1,11 +1,11 @@
-; Risen - instalator v2 (pobiera mody ze zrodel)
+; Risen - instalator v2.1 (pobiera mody ze zrodel, opcje ulepszen)
 ; Kompilacja: iscc installer.iss
 ; Wymaga Inno Setup 7 (funkcje pobierania i rozpakowywania archiwow).
 
 [Setup]
 AppName=Risen - pakiet PL, grafika Ultra, UI i 3440x1440
-AppVersion=2.0
-AppVerName=Risen - pakiet v2.0
+AppVersion=2.1
+AppVerName=Risen - pakiet v2.1
 AppPublisher=MaciekGos
 DefaultDirName={autopf32}\Steam\steamapps\common\Risen
 DefaultGroupName=Risen pakiet
@@ -28,13 +28,13 @@ Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"
 
 [Files]
 ; --- pobierane ze zrodel (do {tmp}) ---
-Source: "{tmp}\risen-enhanced-graphics.zip"; DestDir: "{app}\bin"; Flags: external extractarchive recursesubdirs ignoreversion
-Source: "{tmp}\RisenFontScale.zip"; DestDir: "{app}\bin"; Flags: external extractarchive recursesubdirs ignoreversion
-Source: "{tmp}\Ultimate-ASI-Loader-NoPDB_x64.zip"; DestDir: "{app}\bin"; Flags: external extractarchive recursesubdirs ignoreversion
-; --- pliki instalatora (nadpisuja ustawienia domyslne) ---
+Source: "{tmp}\risen-enhanced-graphics.zip"; DestDir: "{app}\bin"; Flags: external extractarchive recursesubdirs ignoreversion; Check: WantsRvk
+Source: "{tmp}\RisenFontScale.zip"; DestDir: "{app}\bin"; Flags: external extractarchive recursesubdirs ignoreversion; Check: WantsFonts
+Source: "{tmp}\Ultimate-ASI-Loader-NoPDB_x64.zip"; DestDir: "{app}\bin"; Flags: external extractarchive recursesubdirs ignoreversion; Check: WantsFonts
+; --- pliki instalatora ---
 Source: "files\ConfigLocal.xml"; DestDir: "{app}\data\ini"; Flags: ignoreversion
-Source: "files\settings.toml"; DestDir: "{app}\bin\rvk"; Flags: ignoreversion
-Source: "files\RisenFontScale.ini"; DestDir: "{app}\bin"; Flags: ignoreversion
+Source: "files\settings.toml"; DestDir: "{app}\bin\rvk"; Flags: ignoreversion; Check: WantsRvk
+Source: "files\RisenFontScale.ini"; DestDir: "{app}\bin"; Flags: ignoreversion; Check: WantsFonts
 Source: "files\ConfigUser.xml"; DestDir: "{tmp}"; Flags: dontcopy nocompression
 Source: "files\INFO.txt"; DestDir: "{app}"; DestName: "Risen_pakiet_INFO.txt"; Flags: ignoreversion
 
@@ -53,6 +53,31 @@ const
 
 var
   DownloadPage: TDownloadWizardPage;
+  PageOptions: TInputOptionWizardPage;
+  PageFov: TInputOptionWizardPage;
+  OptRvk, OptSharp, OptFonts, OptWide: Boolean;
+  OptFov: Integer;
+  StateRead: Boolean;
+
+function WantsRvk: Boolean;
+begin
+  Result := OptRvk;
+end;
+
+function WantsFonts: Boolean;
+begin
+  Result := OptFonts;
+end;
+
+function ReplaceStr(const S, FromStr, ToStr: AnsiString): AnsiString;
+var
+  P: Integer;
+begin
+  Result := S;
+  P := Pos(FromStr, Result);
+  if P > 0 then
+    Result := Copy(Result, 1, P - 1) + ToStr + Copy(Result, P + Length(FromStr), Length(Result));
+end;
 
 function FileCopyNoOverwrite(const Src, Dst: String): Boolean;
 begin
@@ -91,7 +116,7 @@ end;
 procedure PatchConfigUser;
 var
   P: String;
-  S: AnsiString;
+  S, Audio: AnsiString;
 begin
   P := ExpandConstant('{localappdata}\Risen\ConfigUser.xml');
   if not FileExists(P) then
@@ -99,24 +124,82 @@ begin
     ForceDirectories(ExtractFileDir(P));
     ExtractTemporaryFile('ConfigUser.xml');
     CopyFile(ExpandConstant('{tmp}\ConfigUser.xml'), P, False);
-  end
-  else if LoadStringFromFile(P, S) then
+  end;
+  if LoadStringFromFile(P, S) then
   begin
     S := SetTagValue(S, 'Window', 'Right', '3440');
     S := SetTagValue(S, 'Window', 'Bottom', '1440');
     S := SetTagValue(S, 'Window', 'RefreshRate', '180');
+    S := SetTagValue(S, 'Window', 'FoV', IntToStr(OptFov) + '.000000');
+    // Risen 2023 ma domyslnie ciche audio (skala 0-1000, Master 255).
+    // Jesli gra nie zapisala wlasnego <Audio>, dopisujemy glosne ustawienia.
+    if Pos('<Audio', S) = 0 then
+    begin
+      Audio := #13#10 + #9#9 + '<Audio' + #13#10 + #9#9#9 + 'UseHardwareSounds="true"' + #13#10 + #9#9#9 + '>' + #13#10 + #9#9#9 + '<Volume' + #13#10 + #9#9#9#9 + 'Ambient="500"' + #13#10 + #9#9#9#9 + 'Effect="600"' + #13#10 + #9#9#9#9 + 'Master="765"' + #13#10 + #9#9#9#9 + 'Music="500"' + #13#10 + #9#9#9#9 + 'Speech="765"' + #13#10 + #9#9#9#9 + '>' + #13#10 + #9#9#9 + '</Volume>' + #13#10 + #9#9 + '</Audio>' + #13#10 + #9;
+      S := ReplaceStr(S, #9 + '</Engine>', Audio + '</Engine>');
+      if Pos('<Audio', S) = 0 then
+        S := ReplaceStr(S, '</Engine>', Audio + '</Engine>');
+    end;
     SaveStringToFile(P, S, False);
   end;
 end;
 
-procedure PatchAspectFile(const FileName: String);
+procedure PatchAspectFile(const FileName: String; const Val: String);
 var
   S: AnsiString;
 begin
   if LoadStringFromFile(FileName, S) then
   begin
-    S := SetTagValue(S, 'Aspect16x9', 'VirtalWidth', '1835');
+    S := SetTagValue(S, 'Aspect16x9', 'VirtalWidth', Val);
     SaveStringToFile(FileName, S, False);
+  end;
+end;
+
+procedure PatchWide;
+var
+  Asp, IniDir: String;
+begin
+  if OptWide then
+    Asp := '1820'
+  else
+    Asp := '1365';
+  IniDir := ExpandConstant('{app}\data\ini\');
+  PatchAspectFile(IniDir + 'ConfigDefault.xml', Asp);
+  PatchAspectFile(IniDir + 'ConfigDefaultNew.xml', Asp);
+  PatchAspectFile(IniDir + 'ConfigLocal.xml', Asp);
+end;
+
+procedure PatchSharpness;
+var
+  P: String;
+  S: AnsiString;
+begin
+  if not OptRvk then Exit;
+  P := ExpandConstant('{app}\bin\rvk\settings.toml');
+  if LoadStringFromFile(P, S) then
+  begin
+    if OptSharp then
+      S := ReplaceStr(S, 'mode = "quality"', 'mode = "native_aa"');
+    SaveStringToFile(P, S, False);
+  end;
+end;
+
+procedure ApplyChoices;
+var
+  Bin, RvkDir: String;
+begin
+  Bin := ExpandConstant('{app}\bin\');
+  RvkDir := Bin + 'rvk\';
+  if not OptRvk then
+  begin
+    DeleteFile(Bin + 'd3d9.dll');
+    DelTree(RvkDir, True, True, True);
+  end;
+  if not OptFonts then
+  begin
+    DeleteFile(Bin + 'RisenFontScale.asi');
+    DeleteFile(Bin + 'RisenFontScale.ini');
+    DeleteFile(Bin + 'dinput8.dll');
   end;
 end;
 
@@ -143,11 +226,77 @@ begin
   end;
 end;
 
+procedure ReadCurrentState;
+var
+  S: AnsiString;
+begin
+  if StateRead then Exit;
+  StateRead := True;
+  if not FileExists(ExpandConstant('{app}\bin\d3d9.dll')) then
+    PageOptions.Values[0] := False;
+  if LoadStringFromFile(ExpandConstant('{app}\bin\rvk\settings.toml'), S) then
+  begin
+    if Pos('mode = "native_aa"', S) > 0 then
+      PageOptions.Values[1] := True;
+  end;
+  if not FileExists(ExpandConstant('{app}\bin\RisenFontScale.asi')) then
+    PageOptions.Values[2] := False;
+  if LoadStringFromFile(ExpandConstant('{app}\data\ini\ConfigDefault.xml'), S) then
+  begin
+    if Pos('VirtalWidth="1820"', S) = 0 then
+      PageOptions.Values[3] := False;
+  end;
+  if LoadStringFromFile(ExpandConstant('{localappdata}\Risen\ConfigUser.xml'), S) then
+  begin
+    if Pos('FoV="75', S) > 0 then
+      PageFov.SelectedValueIndex := 1
+    else if Pos('FoV="60', S) > 0 then
+      PageFov.SelectedValueIndex := 2
+    else
+      PageFov.SelectedValueIndex := 0;
+  end;
+end;
+
 procedure InitializeWizard;
 begin
   DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing),
     'Instalator pobiera mody graficzne ze zrodel (GitHub).', nil);
   DownloadPage.ShowBaseNameInsteadOfUrl := True;
+
+  OptRvk := True;
+  OptSharp := False;
+  OptFonts := True;
+  OptWide := True;
+  OptFov := 65;
+  StateRead := False;
+
+  PageOptions := CreateInputOptionPage(wpSelectDir, 'Ulepszenia',
+    'Wybierz, co ma byc wlaczone.',
+    'Odznacz to, czego nie chcesz. Przy ponownym uruchomieniu instalatora zobaczysz obecne ustawienia i mozesz je zmienic bez deinstalacji.',
+    False, False);
+  PageOptions.Add('Mod graficzny rvk (Vulkan, lepsza woda, cienie, swiatlo, ray tracing)');
+  PageOptions.Add('Ostry obraz: FSR Native AA w pelnej rozdzielczosci (wolniej, ok. 20 FPS)');
+  PageOptions.Add('Wieksze, czytelniejsze czcionki interfejsu (RisenFontScale)');
+  PageOptions.Add('Poprawka 21:9: HUD i proporcje na 3440x1440');
+  PageOptions.Values[0] := True;
+  PageOptions.Values[1] := False;
+  PageOptions.Values[2] := True;
+  PageOptions.Values[3] := True;
+
+  PageFov := CreateInputOptionPage(PageOptions.ID, 'Kadr (FOV)',
+    'Szerokosc widzenia na monitorze 21:9.',
+    'Na 3440x1440 domyslny FOV 75 daje bardzo szeroki kadr i rozciagniete brzegi. 65 wyglada naturalnie, 60 to waski kadr.',
+    True, False);
+  PageFov.Add('65 stopni - 21:9 (zalecane)');
+  PageFov.Add('75 stopni - oryginalny (bardzo szeroki)');
+  PageFov.Add('60 stopni - waski');
+  PageFov.SelectedValueIndex := 0;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID = PageOptions.ID then
+    ReadCurrentState;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -164,12 +313,33 @@ begin
       Result := False;
     end;
   end
+  else if CurPageID = PageOptions.ID then
+  begin
+    OptRvk := PageOptions.Values[0];
+    OptSharp := PageOptions.Values[1];
+    OptFonts := PageOptions.Values[2];
+    OptWide := PageOptions.Values[3];
+  end
+  else if CurPageID = PageFov.ID then
+  begin
+    case PageFov.SelectedValueIndex of
+      1: OptFov := 75;
+      2: OptFov := 60;
+    else
+      OptFov := 65;
+    end;
+  end
   else if CurPageID = wpReady then
   begin
+    if not (OptRvk or OptFonts) then Exit;
     DownloadPage.Clear;
-    DownloadPage.Add(UrlRvk,  'risen-enhanced-graphics.zip', '');
-    DownloadPage.Add(UrlFont, 'RisenFontScale.zip', '');
-    DownloadPage.Add(UrlAsi,  'Ultimate-ASI-Loader-NoPDB_x64.zip', '');
+    if OptRvk then
+      DownloadPage.Add(UrlRvk, 'risen-enhanced-graphics.zip', '');
+    if OptFonts then
+    begin
+      DownloadPage.Add(UrlFont, 'RisenFontScale.zip', '');
+      DownloadPage.Add(UrlAsi, 'Ultimate-ASI-Loader-NoPDB_x64.zip', '');
+    end;
     DownloadPage.Show;
     try
       try
@@ -205,8 +375,9 @@ begin
   if CurStep = ssPostInstall then
   begin
     PatchConfigUser;
-    PatchAspectFile(ExpandConstant('{app}\data\ini\ConfigDefault.xml'));
-    PatchAspectFile(ExpandConstant('{app}\data\ini\ConfigDefaultNew.xml'));
+    PatchWide;
+    PatchSharpness;
+    ApplyChoices;
     InstallVoicePacks;
   end;
 end;
