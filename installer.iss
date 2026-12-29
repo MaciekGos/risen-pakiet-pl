@@ -1,11 +1,11 @@
-; Risen - instalator v2.1 (pobiera mody ze zrodel, opcje ulepszen)
+; Risen - instalator v2.2 (pobiera mody ze zrodel, opcje ulepszen, polski dubbing AI)
 ; Kompilacja: iscc installer.iss
 ; Wymaga Inno Setup 7 (funkcje pobierania i rozpakowywania archiwow).
 
 [Setup]
 AppName=Risen - pakiet PL, grafika Ultra, UI i 3440x1440
-AppVersion=2.1
-AppVerName=Risen - pakiet v2.1
+AppVersion=2.2
+AppVerName=Risen - pakiet v2.2
 AppPublisher=MaciekGos
 DefaultDirName={autopf32}\Steam\steamapps\common\Risen
 DefaultGroupName=Risen pakiet
@@ -36,6 +36,7 @@ Source: "files\ConfigLocal.xml"; DestDir: "{app}\data\ini"; Flags: ignoreversion
 Source: "files\settings.toml"; DestDir: "{app}\bin\rvk"; Flags: ignoreversion; Check: WantsRvk
 Source: "files\RisenFontScale.ini"; DestDir: "{app}\bin"; Flags: ignoreversion; Check: WantsFonts
 Source: "files\ConfigUser.xml"; DestDir: "{tmp}"; Flags: dontcopy nocompression
+Source: "files\MegaGet.exe"; DestDir: "{tmp}"; Flags: dontcopy nocompression
 Source: "files\INFO.txt"; DestDir: "{app}"; DestName: "Risen_pakiet_INFO.txt"; Flags: ignoreversion
 
 [UninstallDelete]
@@ -44,18 +45,29 @@ Type: files; Name: "{app}\bin\d3d9.dll"
 Type: files; Name: "{app}\bin\dinput8.dll"
 Type: files; Name: "{app}\bin\RisenFontScale.asi"
 Type: files; Name: "{app}\bin\RisenFontScale.ini"
+Type: files; Name: "{app}\data\compiled\strings.p00"
+Type: files; Name: "{app}\data\compiled\speech_english.p00"
+Type: files; Name: "{app}\data\compiled\polski_dubbing_wylaczony.txt"
 
 [Code]
 const
   UrlRvk  = 'https://github.com/kirides/rvk/releases/download/nightly/risen-enhanced-graphics.zip';
   UrlFont = 'https://github.com/Kanadeforever/GameFixMods/releases/download/Risen/RisenFontScale.zip';
   UrlAsi  = 'https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download/v10.1.4/Ultimate-ASI-Loader-NoPDB_x64.zip';
+  DubStringsHandle = 'N6EGlDZb';
+  DubStringsKey    = 'b638d99ccf245aa5d7ea765e5e821466';
+  DubStringsNonce  = '1c1e86c03379dc40';
+  DubStringsSize   = '5488461';
+  DubSpeechHandle  = '12tgVKTC';
+  DubSpeechKey     = 'c8a6e6859cf90ead17f8e69eaacb2b9f';
+  DubSpeechNonce   = '84ac57c6cc8afbb8';
+  DubSpeechSize    = '470348001';
 
 var
   DownloadPage: TDownloadWizardPage;
   PageOptions: TInputOptionWizardPage;
   PageFov: TInputOptionWizardPage;
-  OptRvk, OptSharp, OptFonts, OptWide: Boolean;
+  OptRvk, OptSharp, OptFonts, OptWide, OptDub: Boolean;
   OptFov: Integer;
   StateRead: Boolean;
 
@@ -184,12 +196,62 @@ begin
   end;
 end;
 
+procedure InstallPolishDub;
+var
+  Helper, Base, Args: String;
+  ResultCode: Integer;
+  ShowCmd: Integer;
+  Failed: Boolean;
+begin
+  if not OptDub then Exit;
+  Helper := ExpandConstant('{tmp}\MegaGet.exe');
+  ExtractTemporaryFile('MegaGet.exe');
+  Base := ExpandConstant('{app}\data\compiled\');
+  ForceDirectories(Base);
+  Failed := False;
+  if WizardSilent then
+    ShowCmd := SW_HIDE
+  else
+    ShowCmd := SW_SHOW;
+
+  WizardForm.StatusLabel.Caption := 'Polski dubbing (AI): pobieranie ok. 455 MB...';
+  Args := DubStringsHandle + ' ' + DubStringsKey + ' ' + DubStringsNonce + ' ' + DubStringsSize + ' "' + Base + 'strings.p00"';
+  if WizardSilent then Args := Args + ' --quiet';
+  if not Exec(Helper, Args, Base, ShowCmd, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+    Failed := True;
+
+  if not Failed then
+  begin
+    Args := DubSpeechHandle + ' ' + DubSpeechKey + ' ' + DubSpeechNonce + ' ' + DubSpeechSize + ' "' + Base + 'speech_english.p00"';
+    if WizardSilent then Args := Args + ' --quiet';
+    if not Exec(Helper, Args, Base, ShowCmd, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+      Failed := True;
+  end;
+
+  if Failed then
+  begin
+    DeleteFile(Base + 'strings.p00');
+    DeleteFile(Base + 'speech_english.p00');
+    SuppressibleMsgBox('Nie udalo sie pobrac polskiego dubbingu (AI).' + #13#10 +
+      'Sprawdz internet i uruchom instalator ponownie (opcja zostanie zaznaczona).' + #13#10 +
+      'Reszta pakietu zostala zainstalowana.', mbError, MB_OK, IDOK);
+  end;
+end;
+
 procedure ApplyChoices;
 var
   Bin, RvkDir: String;
 begin
   Bin := ExpandConstant('{app}\bin\');
   RvkDir := Bin + 'rvk\';
+  if not OptDub then
+  begin
+    DeleteFile(ExpandConstant('{app}\data\compiled\strings.p00'));
+    DeleteFile(ExpandConstant('{app}\data\compiled\speech_english.p00'));
+    SaveStringToFile(ExpandConstant('{app}\data\compiled\polski_dubbing_wylaczony.txt'), 'off', False);
+  end
+  else
+    DeleteFile(ExpandConstant('{app}\data\compiled\polski_dubbing_wylaczony.txt'));
   if not OptRvk then
   begin
     DeleteFile(Bin + 'd3d9.dll');
@@ -229,10 +291,15 @@ end;
 procedure ReadCurrentState;
 var
   S: AnsiString;
+  AppDir: String;
 begin
   if StateRead then Exit;
   StateRead := True;
-  if not FileExists(ExpandConstant('{app}\bin\d3d9.dll')) then
+  AppDir := ExpandConstant('{app}\');
+  // Stan czytamy tylko gdy pakiet byl juz instalowany. Swieza gra = domyslne opcje (wszystko wlaczone).
+  if not (FileExists(AppDir + 'data\ini\ConfigLocal.xml.bak') or FileExists(AppDir + 'bin\d3d9.dll') or
+          FileExists(AppDir + 'bin\RisenFontScale.asi')) then Exit;
+  if not FileExists(AppDir + 'bin\d3d9.dll') then
     PageOptions.Values[0] := False;
   if LoadStringFromFile(ExpandConstant('{app}\bin\rvk\settings.toml'), S) then
   begin
@@ -246,6 +313,9 @@ begin
     if Pos('VirtalWidth="1820"', S) = 0 then
       PageOptions.Values[3] := False;
   end;
+  // Dubbing: domyslnie wlaczony; wylaczony tylko gdy uzytkownik sam go wylaczyl (plik-znacznik).
+  if FileExists(AppDir + 'data\compiled\polski_dubbing_wylaczony.txt') then
+    PageOptions.Values[4] := False;
   if LoadStringFromFile(ExpandConstant('{localappdata}\Risen\ConfigUser.xml'), S) then
   begin
     if Pos('FoV="75', S) > 0 then
@@ -267,6 +337,7 @@ begin
   OptSharp := False;
   OptFonts := True;
   OptWide := True;
+  OptDub := True;
   OptFov := 65;
   StateRead := False;
 
@@ -278,10 +349,12 @@ begin
   PageOptions.Add('Ostry obraz: FSR Native AA w pelnej rozdzielczosci (wolniej, ok. 20 FPS)');
   PageOptions.Add('Wieksze, czytelniejsze czcionki interfejsu (RisenFontScale)');
   PageOptions.Add('Poprawka 21:9: HUD i proporcje na 3440x1440');
+  PageOptions.Add('Polski dubbing (AI): polskie glosy postaci (pobiera ok. 455 MB)');
   PageOptions.Values[0] := True;
   PageOptions.Values[1] := False;
   PageOptions.Values[2] := True;
   PageOptions.Values[3] := True;
+  PageOptions.Values[4] := True;
 
   PageFov := CreateInputOptionPage(PageOptions.ID, 'Kadr (FOV)',
     'Szerokosc widzenia na monitorze 21:9.',
@@ -319,6 +392,7 @@ begin
     OptSharp := PageOptions.Values[1];
     OptFonts := PageOptions.Values[2];
     OptWide := PageOptions.Values[3];
+    OptDub := PageOptions.Values[4];
   end
   else if CurPageID = PageFov.ID then
   begin
@@ -377,6 +451,7 @@ begin
     PatchConfigUser;
     PatchWide;
     PatchSharpness;
+    InstallPolishDub;
     ApplyChoices;
     InstallVoicePacks;
   end;

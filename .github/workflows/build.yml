@@ -42,6 +42,13 @@ jobs:
           Invoke-WebRequest -Uri "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe" -OutFile "$env:TEMP\is-setup.exe"
           Start-Process -FilePath "$env:TEMP\is-setup.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$env:TEMP\innosetup" -Wait
 
+      - name: Build MegaGet helper (pobieranie z MEGA + odszyfrowanie AES-CTR)
+        shell: pwsh
+        run: |
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /optimize+ /out:files\MegaGet.exe files\MegaGet.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Item files\MegaGet.exe | Select-Object Name, Length
+
       - name: Compile installer
         shell: pwsh
         run: |
@@ -51,16 +58,21 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.1
-          name: Risen - pakiet v2.1
+          tag_name: v2.2
+          name: Risen - pakiet v2.2
           body: |
-            Instalator v2.1 dla Risen (Steam, wersja 64-bit z 2023 r.) na monitor 3440x1440. Opcje ulepszen w kreatorze (mozna je zmienic ponownym uruchomieniem instalatora).
+            Instalator v2.2 dla Risen (Steam, wersja 64-bit z 2023 r.) na monitor 3440x1440. Opcje ulepszen w kreatorze (mozna je zmienic ponownym uruchomieniem instalatora).
 
             Pobiera mody ze zrodel w trakcie instalacji:
             - risen-enhanced-graphics (rvk) - Vulkan, ray tracing, FSR, preset Ultra
             - RisenFontScale + Ultimate ASI Loader - wieksze, czytelniejsze czcionki interfejsu
+            - Polski dubbing AI (kanal Risen-Spolszczenie) - polskie glosy postaci, ok. 455 MB, pobierane z MEGA
+
+            Nowosc v2.2: polski dubbing (AI) jako opcja w kreatorze (domyslnie wlaczona, mozna wylaczyc).
 
             Poprawki v2.1: FOV 65 na 21:9 (mniej rozciagniety kadr), FSR Quality + object_motion=all (mniej rozmazywania postaci, wiecej FPS), HUD 1820, glosniejsze audio.
+
+            Ustawia tez: 3440x1440 (180 Hz), interfejs 21:9, polskie napisy i menu.
           files: dist/Risen_Instalator_v2.exe
           fail_on_unmatched_files: true
         env:
