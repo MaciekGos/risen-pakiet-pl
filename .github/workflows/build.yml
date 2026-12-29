@@ -51,16 +51,16 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0
-          name: Risen - pakiet v2.0
+          tag_name: v2.1
+          name: Risen - pakiet v2.1
           body: |
-            Instalator v2 dla Risen (Steam, wersja 64-bit z 2023 r.) na monitor 3440x1440.
+            Instalator v2.1 dla Risen (Steam, wersja 64-bit z 2023 r.) na monitor 3440x1440. Opcje ulepszen w kreatorze (mozna je zmienic ponownym uruchomieniem instalatora).
 
             Pobiera mody ze zrodel w trakcie instalacji:
             - risen-enhanced-graphics (rvk) - Vulkan, ray tracing, FSR, preset Ultra
             - RisenFontScale + Ultimate ASI Loader - wieksze, czytelniejsze czcionki interfejsu
 
-            Ustawia tez: 3440x1440 (180 Hz), interfejs 21:9, polskie napisy i menu.
+            Poprawki v2.1: FOV 65 na 21:9 (mniej rozciagniety kadr), FSR Quality + object_motion=all (mniej rozmazywania postaci, wiecej FPS), HUD 1820, glosniejsze audio.
           files: dist/Risen_Instalator_v2.exe
           fail_on_unmatched_files: true
         env:

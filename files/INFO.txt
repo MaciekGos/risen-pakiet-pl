@@ -1,19 +1,26 @@
-Risen - pakiet instalacyjny v2 (Buffy)
-======================================
+Risen - pakiet instalacyjny v2.1 (Buffy)
+========================================
 
 Instalator pobiera mody ze zrodel (GitHub) w trakcie instalacji.
 
+Ulepszenia (strona w instalatorze):
+- rvk, FSR Native AA / Quality, czcionki, poprawka 21:9, FOV 65/75/60.
+- Ponowne uruchomienie instalatora pokazuje obecne ustawienia gry i pozwala je zmienic.
+
 Co robi:
-1. Ustawia rozdzielczosc 3440x1440 (pelny ekran, 180 Hz) w ConfigUser.xml.
-2. Ustawia interfejs gry pod 21:9 (VirtalWidth 1835 w Aspect16x9).
+1. Ustawia rozdzielczosc 3440x1440 (pelny ekran, 180 Hz) i FOV 65 w ConfigUser.xml.
+2. Ustawia interfejs gry pod 21:9 (VirtalWidth 1820 w Aspect16x9).
 3. Ustawia jezyk polski: napisy i menu po polsku (ConfigLocal.xml).
 4. Pobiera i instaluje mod graficzny risen-enhanced-graphics (rvk):
    Vulkan, lepsza woda, cienie, oswietlenie z ray tracingiem, FSR,
    poprawki fizyki przy wysokim FPS.
 5. Zapisuje preset Ultra + ray tracing + FSR Quality w bin\rvk\settings.toml.
+   object_motion = all: postacie i przedmioty ostre w ruchu.
 6. Pobiera i instaluje mod RisenFontScale + Ultimate ASI Loader:
    wieksze i czytelniejsze czcionki interfejsu (ustawienia w bin\RisenFontScale.ini).
-7. Polski dubbing (opcjonalnie): jesli obok instalatora lezy plik *.pak
+7. Ustawia glosniejsze audio w ConfigUser.xml (Master 765, Effect 600, Music 500,
+   Ambient 500, Speech 765) - gra domyslnie ma bardzo ciche audio.
+8. Polski dubbing (opcjonalnie): jesli obok instalatora lezy plik *.pak
    z polskim dubbingiem, instalator kopiuje go do data\compiled.
 
 Po instalacji:
@@ -31,6 +38,8 @@ Zrodla pobierania:
 
 Polski dubbing:
 - Oficjalne polskie napisy sa czescia gry od stycznia 2023.
+- Polski glos (dubbing) nie istnieje w publicznym, dzialajacym wydaniu.
+  Gra ma glosy angielskie, a polski tekst (napisy i menu).
 - Dubbing AI (kanal Risen-Spolszczenie) mial link na mega.nz, ktory nie
   dziala (folder usuniety).
 - Profesjonalny fanowski dubbing (Bractwo Spolszczenia) nie mial premiery.
