@@ -1,31 +1,35 @@
-Risen - pakiet instalacyjny v2.1 (Buffy)
-========================================
+Risen - pakiet instalacyjny v2.2 (Buffy)
+======================================
 
-Instalator pobiera mody ze zrodel (GitHub) w trakcie instalacji.
-
-Ulepszenia (strona w instalatorze):
-- rvk, FSR Native AA / Quality, czcionki, poprawka 21:9, FOV 65/75/60.
-- Ponowne uruchomienie instalatora pokazuje obecne ustawienia gry i pozwala je zmienic.
+Instalator pobiera mody ze zrodel (GitHub, MEGA) w trakcie instalacji.
 
 Co robi:
-1. Ustawia rozdzielczosc 3440x1440 (pelny ekran, 180 Hz) i FOV 65 w ConfigUser.xml.
+1. Ustawia rozdzielczosc 3440x1440 (pelny ekran, 180 Hz) w ConfigUser.xml.
 2. Ustawia interfejs gry pod 21:9 (VirtalWidth 1820 w Aspect16x9).
 3. Ustawia jezyk polski: napisy i menu po polsku (ConfigLocal.xml).
 4. Pobiera i instaluje mod graficzny risen-enhanced-graphics (rvk):
    Vulkan, lepsza woda, cienie, oswietlenie z ray tracingiem, FSR,
    poprawki fizyki przy wysokim FPS.
 5. Zapisuje preset Ultra + ray tracing + FSR Quality w bin\rvk\settings.toml.
-   object_motion = all: postacie i przedmioty ostre w ruchu.
 6. Pobiera i instaluje mod RisenFontScale + Ultimate ASI Loader:
    wieksze i czytelniejsze czcionki interfejsu (ustawienia w bin\RisenFontScale.ini).
-7. Ustawia glosniejsze audio w ConfigUser.xml (Master 765, Effect 600, Music 500,
-   Ambient 500, Speech 765) - gra domyslnie ma bardzo ciche audio.
-8. Polski dubbing (opcjonalnie): jesli obok instalatora lezy plik *.pak
-   z polskim dubbingiem, instalator kopiuje go do data\compiled.
+7. Polski dubbing (AI): pobiera z MEGA ok. 455 MB i wgrywa do data\compiled:
+   - strings.p00
+   - speech_english.p00
+   Dubbing zrobil fan (kanal YouTube Risen-Spolszczenie) przy pomocy AI.
+   To polskie glosy postaci (dubbing), a nie tylko napisy.
+
+Ulepszenia (strona w instalatorze):
+- rvk, FSR Native AA / Quality, czcionki, poprawka 21:9, polski dubbing (AI),
+  FOV 65/75/60.
+- Ponowne uruchomienie instalatora pokazuje obecne ustawienia gry i pozwala je zmienic.
+- Wylaczenie dubbingu (AI) usuwa pliki strings.p00 i speech_english.p00 z data\compiled.
+  Wlaczenie go znowu pobiera je ponownie.
 
 Po instalacji:
 - Uruchom gre ze Steam. F11 w grze otwiera panel ustawien rvk.
 - Pierwsze uruchomienie z rvk trwa dluzej (kompilacja shaderow).
+- Dubbing (AI) dziala przy jezyku mowy "English" i napisach polskich (ustawienie gry).
 - Wylaczenie moda graficznego: usun bin\d3d9.dll i folder bin\rvk.
 - Wylaczenie wiekszych czcionek: ustaw Enabled=0 w bin\RisenFontScale.ini
   albo usun bin\RisenFontScale.asi, bin\RisenFontScale.ini i bin\dinput8.dll.
@@ -35,12 +39,12 @@ Zrodla pobierania:
 - rvk:        https://github.com/kirides/rvk/releases/tag/nightly
 - FontScale:  https://github.com/Kanadeforever/GameFixMods/releases/tag/Risen
 - ASI Loader: https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases
+- Dubbing AI (MEGA): https://mega.nz/folder/Qms1jJoK#bTgJnF-LsXoJsh_a-Iid9A
+  (kanal: https://www.youtube.com/@Risen-Spolszczenie)
 
-Polski dubbing:
+Polski dubbing - status:
 - Oficjalne polskie napisy sa czescia gry od stycznia 2023.
-- Polski glos (dubbing) nie istnieje w publicznym, dzialajacym wydaniu.
-  Gra ma glosy angielskie, a polski tekst (napisy i menu).
-- Dubbing AI (kanal Risen-Spolszczenie) mial link na mega.nz, ktory nie
-  dziala (folder usuniety).
-- Profesjonalny fanowski dubbing (Bractwo Spolszczenia) nie mial premiery.
-- Gdy pojawi sie plik z dubbingiem, poloz go obok instalatora i uruchom go.
+- Dubbing AI (fanowski) istnieje i dziala. Instalator pobiera go automatycznie.
+- Profesjonalny fanowski dubbing (Bractwo Spolszczenia) nie mial jeszcze premiery.
+- Inny plik *.pak z dubbingiem polozony obok instalatora tez zostanie skopiowany
+  do data\compiled (stary plik dostaje .bak).
