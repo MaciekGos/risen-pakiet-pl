@@ -1,0 +1,55 @@
+name: Build installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare icon from logo
+        shell: pwsh
+        run: |
+          pip install pillow
+          python -c "from PIL import Image; im=Image.open('logo.jpg').convert('RGB'); im.resize((256,256), Image.LANCZOS).save('files/installer.ico', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
+
+      - name: Install Inno Setup 7
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe" -OutFile "$env:TEMP\is-setup.exe"
+          Start-Process -FilePath "$env:TEMP\is-setup.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$env:TEMP\innosetup" -Wait
+
+      - name: Compile installer
+        shell: pwsh
+        run: |
+          & "$env:TEMP\innosetup\ISCC.exe" installer.iss
+          Get-Item dist\Risen_Instalator_v2.exe | Select-Object Name, Length
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0
+          name: Risen - pakiet v2.0
+          body: |
+            Instalator v2 dla Risen (Steam, wersja 64-bit z 2023 r.) na monitor 3440x1440.
+
+            Pobiera mody ze zrodel w trakcie instalacji:
+            - risen-enhanced-graphics (rvk) - Vulkan, ray tracing, FSR, preset Ultra
+            - RisenFontScale + Ultimate ASI Loader - wieksze, czytelniejsze czcionki interfejsu
+
+            Ustawia tez: 3440x1440 (180 Hz), interfejs 21:9, polskie napisy i menu.
+          files: dist/Risen_Instalator_v2.exe
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,27 @@
+<!-- Values from ConfigDefault.xml can be overridden here -->
+<!-- For the structure of the configuration see ConfigDefault.xml -->
+<local>
+  <Engine>
+      <GUI>
+        <Aspect16x9
+          VirtalWidth="1835"
+          VirtalHeight="768"
+          EnableDrawScale="True"
+        >
+        </Aspect16x9>
+      </GUI>
+      <Window
+        FullScreen="true"
+		  >
+      </Window>
+  </Engine>
+  <Game>
+    <Language
+      CompleteLocTable="false"
+      ForceSubtitles="true"
+      SubtitleLanguage="Polish"
+      VoiceLanguage="English"
+    >
+    </Language>
+  </Game>
+</local>

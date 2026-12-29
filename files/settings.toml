@@ -1,0 +1,33 @@
+# Risen Enhanced Graphics: player settings. The in-game overlay (F11 by default) writes this file.
+# Only values that differ from the defaults are listed; delete a line (or the file) to go back to the default.
+# [ab.*] tables hold side B of the A/B comparison (missing values = defaults).
+
+[vulkan]
+vsync = "on"
+max_fps = 180.0
+
+[shadows]
+filter = "high"
+map_size = "4096"
+soft = "pcss"
+rt = "extended"
+rt_quality = "high"
+
+[rt]
+preset = "high"
+
+[gi]
+enabled = true
+quality = "high"
+screen = "high"
+foliage = "far"
+
+[lighting]
+light_shadow_quality = "high"
+
+[materials]
+quality = "high"
+rt_range = 300.0
+
+[upscale]
+mode = "quality"
