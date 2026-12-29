@@ -18,11 +18,23 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Prepare icon from logo
+      - name: Generate icon and logo
         shell: pwsh
         run: |
           pip install pillow
-          python -c "from PIL import Image; im=Image.open('logo.jpg').convert('RGB'); im.resize((256,256), Image.LANCZOS).save('files/installer.ico', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
+          python files/make_icon.py
+
+      - name: Publish logo files to repo
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add logo.png logo.jpg
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "Aktualizacja logo (generowane przez make_icon.py)"
+            git push
+          }
 
       - name: Install Inno Setup 7
         shell: pwsh
