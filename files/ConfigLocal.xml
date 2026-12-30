@@ -4,7 +4,7 @@
   <Engine>
       <GUI>
         <Aspect16x9
-          VirtalWidth="1820"
+          VirtalWidth="1835"
           VirtalHeight="768"
           EnableDrawScale="True"
         >

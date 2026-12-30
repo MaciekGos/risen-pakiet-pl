@@ -163,6 +163,7 @@ begin
   if LoadStringFromFile(FileName, S) then
   begin
     S := SetTagValue(S, 'Aspect16x9', 'VirtalWidth', Val);
+    S := SetTagValue(S, 'Aspect4x3', 'VirtalWidth', Val);
     SaveStringToFile(FileName, S, False);
   end;
 end;
@@ -172,7 +173,7 @@ var
   Asp, IniDir: String;
 begin
   if OptWide then
-    Asp := '1820'
+    Asp := '1835'
   else
     Asp := '1365';
   IniDir := ExpandConstant('{app}\data\ini\');
@@ -191,7 +192,9 @@ begin
   if LoadStringFromFile(P, S) then
   begin
     if OptSharp then
-      S := ReplaceStr(S, 'mode = "quality"', 'mode = "native_aa"');
+      S := ReplaceStr(S, 'mode = "quality"', 'mode = "native_aa"')
+    else
+      S := ReplaceStr(S, 'mode = "native_aa"', 'mode = "quality"');
     SaveStringToFile(P, S, False);
   end;
 end;
@@ -310,7 +313,7 @@ begin
     PageOptions.Values[2] := False;
   if LoadStringFromFile(ExpandConstant('{app}\data\ini\ConfigDefault.xml'), S) then
   begin
-    if Pos('VirtalWidth="1820"', S) = 0 then
+    if Pos('VirtalWidth="1835"', S) = 0 then
       PageOptions.Values[3] := False;
   end;
   // Dubbing: domyslnie wlaczony; wylaczony tylko gdy uzytkownik sam go wylaczyl (plik-znacznik).
