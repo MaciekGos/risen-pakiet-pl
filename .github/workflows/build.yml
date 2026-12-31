@@ -58,19 +58,24 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.2
-          name: Risen - pakiet v2.2
+          tag_name: v2.3
+          name: Risen - pakiet v2.3
           body: |
-            Instalator v2.2 dla Risen (Steam, wersja 64-bit z 2023 r.) na monitor 3440x1440. Opcje ulepszen w kreatorze (mozna je zmienic ponownym uruchomieniem instalatora).
+            Instalator v2.3 dla Risen (Steam, wersja 64-bit z 2023 r.) na monitor 3440x1440. Opcje ulepszen w kreatorze (mozna je zmienic ponownym uruchomieniem instalatora).
 
             Pobiera mody ze zrodel w trakcie instalacji:
             - risen-enhanced-graphics (rvk) - Vulkan, ray tracing, FSR, preset Ultra
             - RisenFontScale + Ultimate ASI Loader - wieksze, czytelniejsze czcionki interfejsu
             - Polski dubbing AI (kanal Risen-Spolszczenie) - polskie glosy postaci, ok. 455 MB, pobierane z MEGA
 
+            Nowosc v2.3: V-Sync i limit 60 FPS w ConfigUser.xml (Engine/Timer/MaxFPS=60, Engine/Window/Vsync=true).
+            To usuwa drgajacy obraz przy 180 Hz: trawe ciemniejaca w ruchu i podskakujaca kamere przy chodzeniu.
+            Napisy i etykiety obiektow w swiecie gry sa nadal rozciagniete w poziomie na 21:9 (wada silnika,
+            nie da sie jej poprawic ustawieniami w plikach konfiguracyjnych).
+
             Nowosc v2.2: polski dubbing (AI) jako opcja w kreatorze (domyslnie wlaczona, mozna wylaczyc).
 
-            Poprawki v2.1: FOV 65 na 21:9 (mniej rozciagniety kadr), FSR Quality + object_motion=all (mniej rozmazywania postaci, wiecej FPS), HUD 1820, glosniejsze audio.
+            Poprawki v2.1: FOV 65 na 21:9 (mniej rozciagniety kadr), FSR Quality + object_motion=all (mniej rozmazywania postaci, wiecej FPS), HUD 1835, glosniejsze audio.
 
             Ustawia tez: 3440x1440 (180 Hz), interfejs 21:9, polskie napisy i menu.
           files: dist/Risen_Instalator_v2.exe
