@@ -6,7 +6,7 @@
 
 Instalator dla **Risen** (Steam, wersja 64-bit z 2023 r.) na monitor **3440x1440 (21:9, 180 Hz)**.
 
-Wersja 2.2 pobiera mody ze źródeł w trakcie instalacji. Plik instalatora jest mały (ok. 3 MB).
+Wersja 2.3 pobiera mody ze źródeł w trakcie instalacji. Plik instalatora jest mały (ok. 3 MB).
 
 ## Pobierz
 
@@ -21,7 +21,7 @@ Instalator ma strone **Ulepszenia** z ptaszkami:
 - **Ostry obraz: FSR Native AA** - pelna rozdzielczosc, ostry ruch, ale ok. 20 FPS na RTX 3070 Laptop.
   Domyslnie WYLACZONE: FSR Quality 1.5x daje ok. 40-60 FPS.
 - **Wieksze czcionki interfejsu** (RisenFontScale).
-- **Poprawka 21:9** - HUD i proporcje (VirtalWidth 1820).
+- **Poprawka 21:9** - HUD i proporcje (VirtalWidth 1835).
 - **Polski dubbing (AI)** - polskie glosy postaci (kanal Risen-Spolszczenie). Pobiera ok. 455 MB z MEGA.
 - **Kadr (FOV)**: 65 (21:9, domyslny), 75 (oryginalny) lub 60 (waski).
 
@@ -31,7 +31,9 @@ Odznacz lub zaznacz, co chcesz, i kliknij Dalej. Wylaczenie rvk, czcionek albo d
 ## Co robi instalator
 
 1. **Rozdzielczość 3440x1440**, pełny ekran, 180 Hz (`%LOCALAPPDATA%\Risen\ConfigUser.xml`).
-2. **Interfejs pod 21:9** - `VirtalWidth` 1820 w `Aspect16x9` (`data\ini\ConfigDefault*.xml`, `ConfigLocal.xml`).
+   Włącza też **V-Sync** i **limit 60 FPS** (`Vsync="true"`, `Timer MaxFPS="60"`).
+   To usuwa drgający obraz przy 180 Hz: trawę ciemniejącą w ruchu i kamerę podskakującą przy chodzeniu.
+2. **Interfejs pod 21:9** - `VirtalWidth` 1835 w `Aspect16x9` (`data\ini\ConfigDefault*.xml`, `ConfigLocal.xml`).
 3. **Polski język** - menu i napisy po polsku (oficjalne polskie napisy są w grze od stycznia 2023).
    Z polskim dubbingiem (AI) głos jest polski, a napisy polskie.
 4. **Mod graficzny risen-enhanced-graphics (rvk)** - pobierany z GitHuba:
@@ -72,8 +74,14 @@ Instalator robi kopie ustawień (`*.bak`) i ma deinstalator.
 |---|---|---|
 | Grafika rvk | `bin\d3d9.dll` + `bin\rvk\` | usun te pliki |
 | Wieksze czcionki | `Enabled=1` w `bin\RisenFontScale.ini` | `Enabled=0` lub usun `RisenFontScale.asi`, `RisenFontScale.ini`, `dinput8.dll` |
-| Interfejs 21:9 | `VirtalWidth="1820"` | `*.bak` w `data\ini` |
+| Interfejs 21:9 | `VirtalWidth="1835"` | `*.bak` w `data\ini` |
 | Dubbing AI | pliki `strings.p00` i `speech_english.p00` w `data\compiled` | usun te pliki |
+
+## Znany problem
+
+Napisy i etykiety obiektów w świecie gry (np. nazwy przedmiotów) są rozciągnięte w poziomie
+na 21:9 (ok. 1,34x). To wada silnika gry: tekst jest rysowany w natywnym rozmiarze i rozciągany
+w poziomie. Nie da się jej poprawić plikami konfiguracyjnymi. Opcja „Poprawka 21:9” poprawia HUD i menu.
 
 ## Zrodla i licencje
 
