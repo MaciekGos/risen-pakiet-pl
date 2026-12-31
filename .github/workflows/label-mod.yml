@@ -1,0 +1,51 @@
+name: Build label mod
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'label-mod/**'
+      - '.github/workflows/label-mod.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Compile ASI plugin
+        run: |
+          g++ -shared -O2 -static -o label-mod/RisenLabelFix.asi label-mod/RisenLabelFix.cpp -lm
+          ls -l label-mod/RisenLabelFix.asi
+
+      - name: Publish test release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: label-mod-test
+          name: RisenLabelFix - test etykiet
+          prerelease: true
+          body: |
+            Probna wtyczka ASI na rozciagniete etykiety obiektow (3440x1440).
+
+            Instalacja: skopiuj RisenLabelFix.asi i RisenLabelFix.ini do folderu bin w grze (tam gdzie Risen.exe i dinput8.dll) i uruchom gre.
+            Po tescie wyslij plik bin\RisenLabelFix.log.
+            Aby wylaczyc: ustaw Enabled=0 w RisenLabelFix.ini albo usun RisenLabelFix.asi.
+          files: |
+            label-mod/RisenLabelFix.asi
+            label-mod/RisenLabelFix.ini
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
