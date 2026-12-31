@@ -1,11 +1,11 @@
-; Risen - instalator v2.3 (pobiera mody ze zrodel, opcje ulepszen, polski dubbing AI)
+; Risen - instalator v2.4 (pobiera mody ze zrodel, opcje ulepszen, polski dubbing AI)
 ; Kompilacja: iscc installer.iss
 ; Wymaga Inno Setup 7 (funkcje pobierania i rozpakowywania archiwow).
 
 [Setup]
 AppName=Risen - pakiet PL, grafika Ultra, UI i 3440x1440
-AppVersion=2.3
-AppVerName=Risen - pakiet v2.3
+AppVersion=2.4
+AppVerName=Risen - pakiet v2.4
 AppPublisher=MaciekGos
 DefaultDirName={autopf32}\Steam\steamapps\common\Risen
 DefaultGroupName=Risen pakiet
@@ -35,6 +35,8 @@ Source: "{tmp}\Ultimate-ASI-Loader-NoPDB_x64.zip"; DestDir: "{app}\bin"; Flags: 
 Source: "files\ConfigLocal.xml"; DestDir: "{app}\data\ini"; Flags: ignoreversion
 Source: "files\settings.toml"; DestDir: "{app}\bin\rvk"; Flags: ignoreversion; Check: WantsRvk
 Source: "files\RisenFontScale.ini"; DestDir: "{app}\bin"; Flags: ignoreversion; Check: WantsFonts
+Source: "files\RisenLabelFix.asi"; DestDir: "{app}\bin"; Flags: ignoreversion; Check: WantsWide
+Source: "label-mod\RisenLabelFix.ini"; DestDir: "{app}\bin"; Flags: ignoreversion; Check: WantsWide
 Source: "files\ConfigUser.xml"; DestDir: "{tmp}"; Flags: dontcopy nocompression
 Source: "files\MegaGet.exe"; DestDir: "{tmp}"; Flags: dontcopy nocompression
 Source: "files\INFO.txt"; DestDir: "{app}"; DestName: "Risen_pakiet_INFO.txt"; Flags: ignoreversion
@@ -45,6 +47,8 @@ Type: files; Name: "{app}\bin\d3d9.dll"
 Type: files; Name: "{app}\bin\dinput8.dll"
 Type: files; Name: "{app}\bin\RisenFontScale.asi"
 Type: files; Name: "{app}\bin\RisenFontScale.ini"
+Type: files; Name: "{app}\bin\RisenLabelFix.asi"
+Type: files; Name: "{app}\bin\RisenLabelFix.ini"
 Type: files; Name: "{app}\data\compiled\strings.p00"
 Type: files; Name: "{app}\data\compiled\speech_english.p00"
 Type: files; Name: "{app}\data\compiled\polski_dubbing_wylaczony.txt"
@@ -79,6 +83,11 @@ end;
 function WantsFonts: Boolean;
 begin
   Result := OptFonts;
+end;
+
+function WantsWide: Boolean;
+begin
+  Result := OptWide;
 end;
 
 function ReplaceStr(const S, FromStr, ToStr: AnsiString): AnsiString;
@@ -278,6 +287,11 @@ begin
     DeleteFile(Bin + 'RisenFontScale.asi');
     DeleteFile(Bin + 'RisenFontScale.ini');
     DeleteFile(Bin + 'dinput8.dll');
+  end;
+  if not OptWide then
+  begin
+    DeleteFile(Bin + 'RisenLabelFix.asi');
+    DeleteFile(Bin + 'RisenLabelFix.ini');
   end;
 end;
 
