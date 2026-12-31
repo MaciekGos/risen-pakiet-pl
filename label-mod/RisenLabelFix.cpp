@@ -175,12 +175,14 @@ static DWORD WINAPI initThread(LPVOID)
     logf("hook CalcTextRect=%d DrawScreenMessages=%d", (int)ok1, (int)ok2);
     if (ok1 && ok2) logf("OK: wtyczka aktywna");
     else {
+        int k = 0;
         const BYTE* b = (const BYTE*)game + RVA_CALCTEXT;
         logf("CalcTextRect bytes: %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X",
              b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7],b[8],b[9],b[10],b[11],b[12],b[13],b[14]);
         b = (const BYTE*)game + RVA_DRAWMESSAGES;
         logf("DrawScreenMessages bytes: %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X",
              b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7],b[8],b[9],b[10],b[11],b[12],b[13]);
+        (void)k;
     }
     return 0;
 }
@@ -193,8 +195,17 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID)
         GetModuleFileNameW(inst, g_ini, MAX_PATH);
         wchar_t* slash = wcsrchr(g_ini, L'\\');
         if (slash) slash[1] = 0;
-        wcscpy(g_logpath, g_ini);
-        wcscat(g_logpath, L"RisenLabelFix.log");
+        // Log do %LOCALAPPDATA%\Risen (folder gry w Program Files bywa tylko do odczytu).
+        wchar_t lad[MAX_PATH] = {0};
+        if (GetEnvironmentVariableW(L"LOCALAPPDATA", lad, MAX_PATH) > 0) {
+            wcscpy(g_logpath, lad);
+            wcscat(g_logpath, L"\\Risen\\");
+            CreateDirectoryW(g_logpath, 0);
+            wcscat(g_logpath, L"RisenLabelFix.log");
+        } else {
+            wcscpy(g_logpath, g_ini);
+            wcscat(g_logpath, L"RisenLabelFix.log");
+        }
         wcscat(g_ini, L"RisenLabelFix.ini");
         if (GetFileAttributesW(g_ini) == INVALID_FILE_ATTRIBUTES) {
             WritePrivateProfileStringW(L"LabelFix", L"Enabled", L"1", g_ini);
