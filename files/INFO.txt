@@ -1,11 +1,15 @@
-Risen - pakiet instalacyjny v2.2 (Buffy)
+Risen - pakiet instalacyjny v2.3 (Buffy)
 ======================================
 
 Instalator pobiera mody ze zrodel (GitHub, MEGA) w trakcie instalacji.
 
 Co robi:
 1. Ustawia rozdzielczosc 3440x1440 (pelny ekran, 180 Hz) w ConfigUser.xml.
-2. Ustawia interfejs gry pod 21:9 (VirtalWidth 1820 w Aspect16x9).
+   Wlacza tez V-Sync (Vsync="true") i limit 60 FPS (Timer MaxFPS="60").
+   Bez tego przy 180 Hz obraz drga: trawa ciemnieje w ruchu, a kamera
+   podskakuje przy ruszaniu i zatrzymywaniu sie.
+   Jak zmienic limit FPS: w %LOCALAPPDATA%\Risen\ConfigUser.xml zmien MaxFPS.
+2. Ustawia interfejs gry pod 21:9 (VirtalWidth 1835 w Aspect16x9).
 3. Ustawia jezyk polski: napisy i menu po polsku (ConfigLocal.xml).
 4. Pobiera i instaluje mod graficzny risen-enhanced-graphics (rvk):
    Vulkan, lepsza woda, cienie, oswietlenie z ray tracingiem, FSR,
@@ -34,6 +38,9 @@ Po instalacji:
 - Wylaczenie wiekszych czcionek: ustaw Enabled=0 w bin\RisenFontScale.ini
   albo usun bin\RisenFontScale.asi, bin\RisenFontScale.ini i bin\dinput8.dll.
 - Kopie zapasowe ustawien: pliki *.bak w data\ini.
+- Znany problem: napisy i etykiety obiektow w swiecie gry (np. nazwy przedmiotow)
+  sa rozciagniete w poziomie na 21:9 (ok. 1,34x). To wada silnika gry; nie da sie
+  jej poprawic plikami konfiguracyjnymi. Opcja 21:9 poprawia HUD i menu.
 
 Zrodla pobierania:
 - rvk:        https://github.com/kirides/rvk/releases/tag/nightly
