@@ -49,6 +49,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-Item files\MegaGet.exe | Select-Object Name, Length
 
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Build label plugin (RisenLabelFix.asi)
+        shell: msys2 {0}
+        run: |
+          g++ -shared -O2 -static -o files/RisenLabelFix.asi label-mod/RisenLabelFix.cpp -lm
+          ls -l files/RisenLabelFix.asi
+
       - name: Compile installer
         shell: pwsh
         run: |
@@ -58,15 +70,19 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.3
-          name: Risen - pakiet v2.3
+          tag_name: v2.4
+          name: Risen - pakiet v2.4
           body: |
-            Instalator v2.3 dla Risen (Steam, wersja 64-bit z 2023 r.) na monitor 3440x1440. Opcje ulepszen w kreatorze (mozna je zmienic ponownym uruchomieniem instalatora).
+            Instalator v2.4 dla Risen (Steam, wersja 64-bit z 2023 r.) na monitor 3440x1440. Opcje ulepszen w kreatorze (mozna je zmienic ponownym uruchomieniem instalatora).
 
             Pobiera mody ze zrodel w trakcie instalacji:
             - risen-enhanced-graphics (rvk) - Vulkan, ray tracing, FSR, preset Ultra
             - RisenFontScale + Ultimate ASI Loader - wieksze, czytelniejsze czcionki interfejsu
             - Polski dubbing AI (kanal Risen-Spolszczenie) - polskie glosy postaci, ok. 455 MB, pobierane z MEGA
+
+            Nowosc v2.4: probna wtyczka RisenLabelFix.asi (etykiety obiektow). Wlaczana razem z opcja "Poprawka 21:9".
+            Wtyczka probuje usunac rozciagniecie etykiet w poziomie; zapisuje log do bin\RisenLabelFix.log.
+            Wylaczenie: Enabled=0 w bin\RisenLabelFix.ini albo usun RisenLabelFix.asi i RisenLabelFix.ini.
 
             Nowosc v2.3: V-Sync i limit 60 FPS w ConfigUser.xml (Engine/Timer/MaxFPS=60, Engine/Window/Vsync=true).
             To usuwa drgajacy obraz przy 180 Hz: trawe ciemniejaca w ruchu i podskakujaca kamere przy chodzeniu.
