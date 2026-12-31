@@ -1,11 +1,11 @@
-; Risen - instalator v2.2 (pobiera mody ze zrodel, opcje ulepszen, polski dubbing AI)
+; Risen - instalator v2.3 (pobiera mody ze zrodel, opcje ulepszen, polski dubbing AI)
 ; Kompilacja: iscc installer.iss
 ; Wymaga Inno Setup 7 (funkcje pobierania i rozpakowywania archiwow).
 
 [Setup]
 AppName=Risen - pakiet PL, grafika Ultra, UI i 3440x1440
-AppVersion=2.2
-AppVerName=Risen - pakiet v2.2
+AppVersion=2.3
+AppVerName=Risen - pakiet v2.3
 AppPublisher=MaciekGos
 DefaultDirName={autopf32}\Steam\steamapps\common\Risen
 DefaultGroupName=Risen pakiet
@@ -128,7 +128,7 @@ end;
 procedure PatchConfigUser;
 var
   P: String;
-  S, Audio: AnsiString;
+  S, Audio, Timer: AnsiString;
 begin
   P := ExpandConstant('{localappdata}\Risen\ConfigUser.xml');
   if not FileExists(P) then
@@ -143,6 +143,9 @@ begin
     S := SetTagValue(S, 'Window', 'Bottom', '1440');
     S := SetTagValue(S, 'Window', 'RefreshRate', '180');
     S := SetTagValue(S, 'Window', 'FoV', IntToStr(OptFov) + '.000000');
+    // V-Sync i limit 60 FPS: bez tego gra przy 180 Hz ma drgajacy obraz
+    // (trawa ciemnieje w ruchu, kamera podskakuje przy chodzeniu).
+    S := SetTagValue(S, 'Window', 'Vsync', 'true');
     // Risen 2023 ma domyslnie ciche audio (skala 0-1000, Master 255).
     // Jesli gra nie zapisala wlasnego <Audio>, dopisujemy glosne ustawienia.
     if Pos('<Audio', S) = 0 then
@@ -152,6 +155,16 @@ begin
       if Pos('<Audio', S) = 0 then
         S := ReplaceStr(S, '</Engine>', Audio + '</Engine>');
     end;
+    // Risen nie ma w ConfigUser.xml bloku <Timer>, wiec dopisujemy go.
+    if Pos('<Timer', S) = 0 then
+    begin
+      Timer := #13#10 + #9#9 + '<Timer' + #13#10 + #9#9#9 + 'AverageFPS="30.000000"' + #13#10 + #9#9#9 + 'FixedFPS="-1.000000"' + #13#10 + #9#9#9 + 'MaxFPS="60.000000"' + #13#10 + #9#9#9 + 'MinFPS="10.000000"' + #13#10 + #9#9#9 + '>' + #13#10 + #9#9 + '</Timer>' + #13#10 + #9;
+      S := ReplaceStr(S, #9 + '</Engine>', Timer + '</Engine>');
+      if Pos('<Timer', S) = 0 then
+        S := ReplaceStr(S, '</Engine>', Timer + '</Engine>');
+    end
+    else
+      S := SetTagValue(S, 'Timer', 'MaxFPS', '60.000000');
     SaveStringToFile(P, S, False);
   end;
 end;
