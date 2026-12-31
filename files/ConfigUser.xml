@@ -33,8 +33,16 @@
 			FoV="65.000000"
 			RefreshRate="180"
 			Right="3440"
+			Vsync="true"
 		>
 		</Window>
+		<Timer
+			AverageFPS="30.000000"
+			FixedFPS="-1.000000"
+			MaxFPS="60.000000"
+			MinFPS="10.000000"
+		>
+		</Timer>
 		<Audio
 			UseHardwareSounds="true"
 			>
@@ -44,7 +52,7 @@
 				Master="765"
 				Music="500"
 				Speech="765"
-			>
+				>
 			</Volume>
 		</Audio>
 	</Engine>
